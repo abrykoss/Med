@@ -41,8 +41,11 @@ export const doctorService = {
     },
 
     delete: async (id: string) => {
-        const doctor = await prisma.doctorProfile.findUnique({ where: { id } });
-        if (!doctor) throw new AppError('Doctor not found', 404);
-        return prisma.doctorProfile.delete({ where: { id } });
-    },
+    const doctor = await prisma.doctorProfile.findUnique({ where: { id } });
+    if (!doctor) throw new AppError('Doctor not found', 404);
+
+    await prisma.appointment.deleteMany({ where: { doctorProfileId: id } });
+
+    return prisma.doctorProfile.delete({ where: { id } });
+},
 };
